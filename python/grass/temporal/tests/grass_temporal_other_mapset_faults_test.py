@@ -32,6 +32,7 @@ def sessions(tmp_path_factory):
     4), ds3 (str3ds, two maps), dsv (stvds, two maps), gapds (two maps with a
     day between them), sampler (two one-day maps), the thresholds low and
     high (the values 0 and 100 on the days of ds) and the dataset only_first.
+    "second" has a temporal database without a dataset.
     """
     project = tmp_path_factory.mktemp("other_mapset") / "project"
     with (
@@ -72,6 +73,13 @@ def sessions(tmp_path_factory):
                 MapSpec("gap_2", 2, D(2001, 1, 3), D(2001, 1, 4)),
             ],
         )
+        # Without a temporal database in the current mapset t.unregister warns
+        # "Nothing to unregister" and ends with 0 before it opens the dataset
+        # of another mapset. t.list makes no database, so the refusal of
+        # t.unregister depended on a test that wrote in "second" before it
+        # (seen with pytest-randomly in the Windows CI on 2026-12-01).
+        work.t_create(type="strds", output="unused", title="t", description="d")
+        work.t_remove(type="strds", inputs="unused")
         yield work, owner
 
 
