@@ -1,10 +1,24 @@
 import os
+import unittest
 
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
-from grass.gunittest.utils import xfail_windows
 
 from grass.script import utils
+
+
+def xfail_without_utf8(test_item):
+    """Mark a test as an expected failure where the default encoding is not UTF-8
+
+    encode() uses the encoding of the locale, or UTF-8 when Python runs in its
+    UTF-8 mode. A test expecting UTF-8 bytes therefore fails under another
+    encoding, e.g. cp1252 on Windows outside the UTF-8 mode, and passes in that
+    mode. A mark for all of Windows made the test an unexpected success in the
+    Windows CI, where the default encoding was UTF-8 (seen on 2026-12-01).
+    """
+    if utils._get_encoding() == "UTF-8":
+        return test_item
+    return unittest.expectedFailure(test_item)
 
 
 class EnvironChange(TestCase):
@@ -40,7 +54,7 @@ class TestEncode(TestCase):
     def test_unicode(self):
         self.assertEqual(b"text", utils.encode("text"))
 
-    @xfail_windows
+    @xfail_without_utf8
     def test_bytes_garbage_in_out(self):
         """If the input is bytes we should not touch it for encoding"""
         self.assertEqual(
