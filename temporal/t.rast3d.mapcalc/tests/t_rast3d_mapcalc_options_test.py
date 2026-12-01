@@ -367,20 +367,22 @@ def test_basename_maps_that_exist_end_with_an_error_status(tools, series):
 def test_an_empty_result_map_is_removed_from_the_mapset(tools, series):
     # The values of M1 are 100, 200 and 300. The first two results are null in
     # every voxel, so the tool neither registers nor keeps them. The removal
-    # must name the 3D raster type, or g.remove leaves the maps behind.
+    # must name the 3D raster type, or g.remove leaves the maps behind. The
+    # dataset has a name of its own: the refusal tests call the tool with ME
+    # and me without the overwrite flag and expect neither to exist.
     _call(
         tools,
         inputs="M1",
-        output="ME",
+        output="MZ",
         expression="if(M1 > 250, M1, null())",
-        basename="me",
+        basename="mz",
     )
 
-    assert [(name, value) for name, _, value in _maps(tools, "ME")] == [
-        ("me_3", "300.0")
+    assert [(name, value) for name, _, value in _maps(tools, "MZ")] == [
+        ("mz_3", "300.0")
     ]
-    listed = tools.g_list(type="raster_3d", pattern="me_*").stdout.split()
-    assert listed == ["me_3"]
+    listed = tools.g_list(type="raster_3d", pattern="mz_*").stdout.split()
+    assert listed == ["mz_3"]
 
 
 def test_the_flag_n_keeps_the_empty_result_maps(tools, series):
