@@ -187,7 +187,15 @@ def stop_process_tree(process):
             check=False,
         )
         return
-    with contextlib.suppress(ProcessLookupError):
+    # macOS answers EPERM, not ESRCH, when the group still exists but holds no
+    # process that can be signalled, as when only a killed child is left that
+    # launchd has not reaped yet. The macOS CI got it on 2026-12-01 from a
+    # second call after the leader had been reaped. Elsewhere EPERM stays an
+    # error: it would mean a process of the tree that cannot be killed.
+    gone = (ProcessLookupError,)
+    if sys.platform == "darwin":
+        gone = (ProcessLookupError, PermissionError)
+    with contextlib.suppress(*gone):
         os.killpg(process.pid, signal.SIGKILL)
 
 
