@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 from __future__ import annotations
 
+import codecs
 import os
 import shutil
 import locale
@@ -264,10 +265,13 @@ def _get_encoding() -> str:
     # POSIX locales. It makes Python itself, e.g. sys.argv and subprocess text
     # mode, use UTF-8, but locale.getencoding() ignores it and still reports
     # ASCII, so output that was written as UTF-8 could not be decoded. Only
-    # the mode changes the answer; a real non-UTF-8 locale keeps its encoding.
-    if sys.flags.utf8_mode:
-        return "UTF-8"
+    # this pair, the mode and an ASCII locale, changes the answer. The mode
+    # can also be on in a real non-UTF-8 locale, as in the Windows CI, where
+    # C tools such as g.parser write in the ANSI code page: decoding that as
+    # UTF-8 broke every Python tool given a non-ASCII value (seen 2026-12-02).
     encoding = locale.getencoding()
+    if sys.flags.utf8_mode and encoding and codecs.lookup(encoding).name == "ascii":
+        return "UTF-8"
     if not encoding:
         encoding = "UTF-8"
     return encoding

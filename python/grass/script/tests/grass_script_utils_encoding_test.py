@@ -23,12 +23,39 @@ def run_python(*args):
     ).stdout.strip()
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="LC_ALL does not set the locale on Windows"
+)
 def test_get_encoding_is_utf8_in_the_utf8_mode():
     # sys.flags is read-only, so the mode is switched on for a fresh
     # interpreter. locale.getencoding() reports ASCII under LC_ALL=C even in
     # this mode.
     code = "from grass.script.utils import _get_encoding; print(_get_encoding())"
     assert run_python("-X", "utf8", "-c", code) == "UTF-8"
+
+
+@pytest.mark.parametrize(
+    ("locale_encoding", "expected"),
+    [
+        # The names glibc and macOS give the encoding of the C locale.
+        ("ANSI_X3.4-1968", "UTF-8"),
+        ("US-ASCII", "UTF-8"),
+        # The ANSI code page of Windows and a Latin-1 locale: C tools write
+        # in it, so the mode must not replace it.
+        ("cp1252", "cp1252"),
+        ("ISO-8859-1", "ISO-8859-1"),
+    ],
+)
+def test_get_encoding_in_the_utf8_mode_depends_on_the_locale(locale_encoding, expected):
+    # The locale encoding is set in the fresh interpreter, so the test runs on
+    # every platform and needs none of these locales installed.
+    code = (
+        "import locale;"
+        f"locale.getencoding = lambda: {locale_encoding!r};"
+        "from grass.script.utils import _get_encoding;"
+        "print(_get_encoding())"
+    )
+    assert run_python("-X", "utf8", "-c", code) == expected
 
 
 def test_get_encoding_follows_the_locale_outside_the_utf8_mode():
@@ -54,8 +81,9 @@ def test_decode_and_encode_use_utf8_in_the_utf8_mode():
     sys.platform == "win32",
     strict=True,
     reason=(
-        "g.parser hands a non-ASCII argument back in the ANSI code page of "
-        "Windows, which grass.script decodes as UTF-8"
+        "LC_ALL does not set the locale on Windows; there a Python tool in "
+        "the UTF-8 mode writes UTF-8, which grass.script decodes in the ANSI "
+        "code page that C tools write in"
     ),
 )
 def test_python_tool_with_non_ascii_argument_under_lc_all_c(empty_session):
