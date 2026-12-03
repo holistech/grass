@@ -13,6 +13,7 @@ import os
 import re
 import signal
 import struct
+import sys
 import threading
 import time
 import zlib
@@ -209,10 +210,21 @@ def wait_for(condition, seconds):
     return True
 
 
+# macOS answers EPERM, not ESRCH, when the group still exists but holds no
+# process that can be signalled, as when only the killed sleep is left and
+# launchd has not reaped it yet. The macOS CI test steps run on a loaded
+# MacBook got it on 2026-12-03; the test alone passed 20 of 20 times there.
+# Elsewhere EPERM stays an error: it would mean a process of the group that
+# cannot be signalled.
+GROUP_GONE = (ProcessLookupError,)
+if sys.platform == "darwin":
+    GROUP_GONE = (ProcessLookupError, PermissionError)
+
+
 def group_exists(group):
     try:
         os.killpg(group, 0)
-    except ProcessLookupError:
+    except GROUP_GONE:
         return False
     return True
 
@@ -248,10 +260,10 @@ def test_an_aborted_run_leaves_no_process(tmp_path, session):
         # Orphaned by the end of bash, sleep is reaped by init or a subreaper,
         # which can take a moment.
         wait_for(lambda: not group_exists(group), 10)
-        with pytest.raises(ProcessLookupError):
+        with pytest.raises(GROUP_GONE):
             os.killpg(group, 0)
     finally:
-        with contextlib.suppress(ProcessLookupError):
+        with contextlib.suppress(*GROUP_GONE):
             os.killpg(group, signal.SIGKILL)
 
 
