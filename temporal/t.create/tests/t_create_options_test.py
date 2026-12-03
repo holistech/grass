@@ -130,22 +130,12 @@ def test_semantictype_defaults_to_mean(tools):
     assert stds_info(tools, "strds", "sem_default")["semantic_type"] == "mean"
 
 
-NON_ASCII = pytest.mark.xfail(
-    sys.platform == "win32",
-    strict=True,
-    reason=(
-        "g.parser hands a non-ASCII argument back in the ANSI code page of "
-        "Windows, which grass.script decodes as UTF-8"
-    ),
-)
-
-
 @pytest.mark.parametrize(
     ("key", "text"),
     [
         ("plain", "Plain words"),
         ("double_quotes", 'with "double quotes"'),
-        pytest.param("umlauts", "umlauts \u00e4\u00f6\u00fc \u00df", marks=NON_ASCII),
+        ("umlauts", "umlauts \u00e4\u00f6\u00fc \u00df"),
         ("sql_characters", "semicolon; and --dashes"),
         ("backslash", "back\\slash"),
         pytest.param(

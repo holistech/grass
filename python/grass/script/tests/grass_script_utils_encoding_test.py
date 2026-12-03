@@ -77,15 +77,6 @@ def test_decode_and_encode_use_utf8_in_the_utf8_mode():
     assert run_python("-X", "utf8", "-c", code) == "Südtirol"
 
 
-@pytest.mark.xfail(
-    sys.platform == "win32",
-    strict=True,
-    reason=(
-        "LC_ALL does not set the locale on Windows; there a Python tool in "
-        "the UTF-8 mode writes UTF-8, which grass.script decodes in the ANSI "
-        "code page that C tools write in"
-    ),
-)
 def test_python_tool_with_non_ascii_argument_under_lc_all_c(empty_session):
     # With LC_ALL=C Python switches to its UTF-8 mode (PEP 540) but
     # locale.getencoding() still reports ASCII, so g.parser output with the
