@@ -741,7 +741,8 @@ region.
     tar -xf cut_tif.tar precipitation_monthly_2020_11.tif
     gdalinfo -json precipitation_monthly_2020_11.tif | python3 -c "import json, sys; i = json.load(sys.stdin); b = i['bands'][0]; print(i['size'], b['type'], b['noDataValue'])"
     tar -xOf cut_asc.tar precipitation_monthly_2020_11.asc | sed -n 1,2p
-    tar -xOf cut_pack.tar precipitation_monthly_2020_11.pack | tar -xOf - precipitation_monthly_2020_11/cellhd | grep -E "^(cols|rows)"
+    tar -xf cut_pack.tar precipitation_monthly_2020_11.pack
+    tar -xOf precipitation_monthly_2020_11.pack precipitation_monthly_2020_11/cellhd | grep -E "^(cols|rows)"
     tar -xOf cut_tif.tar init.txt | grep -E "^(east|west)="
     g.region n=48000 s=44000 w=715000 e=723000 res=1000
     ```
