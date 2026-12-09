@@ -1,8 +1,7 @@
 """Test the refusals of t.rast.out.vtk
 
-The old shell script called the tool with expdir=, an option that does not
-exist, and ended with the return code of its last command, so it passed while
-every call failed. Here every refusal is checked by its message.
+The old shell script ended with the return code of its last command, so it
+passed while every call failed. Here every refusal is checked by its message.
 """
 
 import pytest

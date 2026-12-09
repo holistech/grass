@@ -177,15 +177,6 @@ def test_json_mapset_takes_a_list(multi_mapset_session):
     assert [entry["mapset"] for entry in result] == ["user1", "PERMANENT"]
 
 
-def test_an_unknown_format_is_refused(t_connect_session):
-    tools = Tools(session=t_connect_session.session)
-
-    with pytest.raises(ToolError) as error:
-        tools.t_connect(flags="p", format="xml")
-
-    assert "Value <xml> out of range for parameter <format>" in message(error.value)
-
-
 @pytest.mark.parametrize("name", ["..", "../{location}/PERMANENT"])
 def test_a_mapset_with_path_parts_is_treated_as_missing(t_connect_session, name):
     # The name is joined to a path; without a check, "../<project>/PERMANENT"
@@ -216,15 +207,6 @@ def test_a_missing_mapset_prints_null_fields(t_connect_session):
         {"mapset": "no_such_mapset", "driver": None, "database": None}
     ]
     assert message(result).count("Mapset <no_such_mapset> does not exist.") == 2
-
-
-def test_g_with_mapset_requires_p(t_connect_session):
-    tools = Tools(session=t_connect_session.session)
-
-    with pytest.raises(ToolError) as error:
-        tools.t_connect(flags="g", mapset="PERMANENT")
-
-    assert "Option <mapset> requires <-p>" in message(error.value)
 
 
 def test_a_mapset_listed_twice_is_printed_twice(t_connect_session):

@@ -18,6 +18,16 @@ def _refused(tools, **options):
     return message(error.value)
 
 
+# Before the option had a type, the parser did not check it against the list
+# and the tool got any value; this test keeps the type from being lost again.
+def test_a_wrong_region_relation_is_refused_by_the_parser(tools, ramp, prefix):
+    text = _refused(
+        tools, input=ramp, output=prefix, basename=prefix, region_relation="bogus"
+    )
+
+    assert "Value <bogus> out of range for parameter <region_relation>" in text
+
+
 def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(tools, input="nbr_missing", output=prefix, basename=prefix)
 

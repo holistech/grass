@@ -9,6 +9,9 @@ calculated in the current region, which is the square from (1, 1) to (3, 3)
 
 import pytest
 
+from grass.temporal.testing.readback import message
+from grass.tools import ToolError
+
 COLUMNS = ["id", "non_null_cells", "null_cells", "mean"]
 
 
@@ -141,6 +144,15 @@ def test_r_flag_and_region_relation_together(tools, regions):
         ("ur_in", "4", "0"),
         ("ur_part", "16", "0"),
     ]
+
+
+# Before the option had a type, the parser did not check it against the list
+# and the tool got any value; this test keeps the type from being lost again.
+def test_a_wrong_region_relation_is_refused_by_the_parser(tools, regions):
+    with pytest.raises(ToolError) as error:
+        tools.t_rast_univar(input=regions, region_relation="touches")
+
+    assert "out of range for parameter <region_relation>" in message(error.value)
 
 
 def test_region_relation_narrows_each_alternative_of_where(tools, regions):
