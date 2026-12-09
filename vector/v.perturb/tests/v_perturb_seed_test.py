@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Tests of the seed option of v.perturb
 
-The option is read with G_random_seed_from_option(): a seed is an integer
-from -2147483648 to 4294967295 with nothing after it.
+The option is read with G_random_seed_from_option(); the seeds which were
+valid before must give the same result. The range of a seed is checked by
+the parser, see lib/gis/tests/lib_gis_parser_seed_test.py.
 """
 
 import hashlib
@@ -12,7 +13,6 @@ import os
 import pytest
 
 import grass.script as gs
-from grass.exceptions import CalledModuleError
 from grass.tools import Tools
 
 # Checksums of the result for seed=1 and seed=12345, recorded on 2026-11-07
@@ -61,28 +61,6 @@ def checksum(tools):
     # as two line ends (OSGeo4W CI, 26.11.2026); one is the text of Linux.
     text = text.replace("\n\n", "\n")
     return hashlib.md5(text.encode()).hexdigest()
-
-
-@pytest.mark.parametrize(
-    ("seed", "accepted"),
-    [
-        (-2147483648, True),
-        (0, True),
-        (4294967295, True),
-        (-2147483649, False),
-        (4294967296, False),
-        ("12abc", False),
-        ("1.5", False),
-    ],
-)
-def test_seed_bounds(tools, seed, accepted):
-    """A seed from -2^31 to 2^32 - 1 is taken, any other text is refused"""
-    if accepted:
-        run(tools, seed)
-        return
-    with pytest.raises(CalledModuleError) as error:
-        run(tools, seed)
-    assert "Invalid random seed" in str(error.value)
 
 
 @pytest.mark.parametrize("seed", sorted(FORMER))

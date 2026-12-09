@@ -43,6 +43,12 @@ SCRIPT = """\
 # % options: 1-10
 # % required: no
 # %end
+# %option
+# % key: seed
+# % description: An integer with the key of G_OPT_M_SEED
+# % type: integer
+# % required: no
+# %end
 
 import grass.script as gs
 
@@ -50,7 +56,13 @@ if __name__ == "__main__":
     options, flags = gs.parser()
     print(
         "|".join(
-            [options["number"], options["numbers"], options["pair"], options["ranged"]]
+            [
+                options["number"],
+                options["numbers"],
+                options["pair"],
+                options["ranged"],
+                options["seed"],
+            ]
         )
     )
 """
@@ -79,14 +91,32 @@ def test_an_integer_is_accepted(run, value):
     result = run(f"number={value}")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == f"{value}|||"
+    assert result.stdout.strip() == f"{value}||||"
 
 
-@pytest.mark.parametrize(
-    "value",
-    ["2.5", "3abc", "3 4", "abc", "1e3", "0x10", "2147483648", "-2147483649", " "],
-)
-def test_a_number_with_trailing_characters_is_refused(run, value):
+@pytest.mark.parametrize("value", ["2.5", "3abc", "3 4", "1e3", "0x10"])
+def test_a_value_with_trailing_characters_is_refused(run, value):
+    result = run(f"number={value}")
+
+    assert result.returncode != 0
+    assert f"Invalid value <{value}> for parameter <number>" in result.stderr
+
+
+# The parser checks the answer of G_OPT_M_SEED as a seed, which may be up to
+# 2^32 - 1. An integer option which only has the key seed, as in
+# r.mapcalc.simple, must stay a strictly checked integer, so the exemption
+# cannot be keyed on the name; 2147483648 would pass as a seed.
+@pytest.mark.parametrize("key", ["number", "seed"])
+@pytest.mark.parametrize("value", ["2147483648", "-2147483649"])
+def test_a_value_out_of_the_range_of_int_is_refused(run, key, value):
+    result = run(f"{key}={value}")
+
+    assert result.returncode != 0
+    assert f"Invalid value <{value}> for parameter <{key}>" in result.stderr
+
+
+@pytest.mark.parametrize("value", ["abc", " "])
+def test_a_value_which_is_no_number_is_refused(run, value):
     result = run(f"number={value}")
 
     assert result.returncode != 0
@@ -114,14 +144,14 @@ def test_an_empty_value_counts_as_no_value(run):
     result = run("number=")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "|||"
+    assert result.stdout.strip() == "||||"
 
 
 def test_a_list_of_integers_is_accepted(run):
     result = run("numbers=1,-2,+3,007")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "|1,-2,+3,007||"
+    assert result.stdout.strip() == "|1,-2,+3,007|||"
 
 
 @pytest.mark.parametrize("value", ["1,2.5", "1,2x"])
@@ -148,7 +178,7 @@ def test_a_tuple_of_integers_is_accepted(run):
     result = run("pair=2,3")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "||2,3|"
+    assert result.stdout.strip() == "||2,3||"
 
 
 def test_a_tuple_with_a_bad_integer_is_refused(run):
