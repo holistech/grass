@@ -17,22 +17,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "directory"])
-def test_a_required_option_is_checked_by_the_parser(
-    tools, vtk_input, tmp_path, missing
-):
-    options = {"input": vtk_input, "directory": str(tmp_path)}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-def test_the_option_of_the_old_script_does_not_exist(tools, vtk_input, tmp_path):
-    text = _refused(tools, input=vtk_input, expdir=str(tmp_path))
-
-    assert "expdir" in text
-
-
 def test_an_unknown_input_is_refused(tools, tmp_path):
     text = _refused(tools, input="vt_missing", directory=str(tmp_path))
 

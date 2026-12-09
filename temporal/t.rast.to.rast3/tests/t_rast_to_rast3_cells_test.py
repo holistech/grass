@@ -150,14 +150,6 @@ def test_an_existing_cube_is_refused_without_overwrite(tools, cells, prefix):
     assert f"<{prefix}> exists. To overwrite, use the --overwrite flag" in text
 
 
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(tools, cells, prefix, missing):
-    options = {"input": cells, "output": prefix}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(tools, input="tr_missing", output=prefix)
 

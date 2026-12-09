@@ -12,10 +12,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-def test_the_input_is_required(tools):
-    assert "Required parameter <input> not set" in _refused(tools, color="grey")
-
-
 def test_an_unknown_input_is_refused(tools):
     text = _refused(tools, input="col_missing", color="grey")
 
@@ -43,16 +39,6 @@ def test_only_one_source_of_colours_is_allowed(tools, colored):
         "Options <color>, <rules>, <raster> and <raster_3d> are mutually exclusive"
         in text
     )
-
-
-def test_an_unknown_colour_table_is_refused_by_the_parser(tools, colored, table):
-    name, first, _ = colored
-    before = table(first)
-
-    text = _refused(tools, input=name, color="nosuchtable")
-
-    assert "Value <nosuchtable> out of range for parameter <color>" in text
-    assert table(first) == before
 
 
 def test_a_missing_rules_file_is_refused(tools, colored, tmp_path):

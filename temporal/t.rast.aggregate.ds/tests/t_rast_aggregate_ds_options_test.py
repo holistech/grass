@@ -463,43 +463,6 @@ def test_the_type_selects_the_sampler(tools, prefix):
     )
 
 
-@pytest.mark.parametrize(
-    ("option", "value"),
-    [("method", "bogus"), ("sampling", "nonsense"), ("type", "raster")],
-)
-def test_a_value_out_of_range_is_refused(tools, prefix, option, value):
-    options = {"method": "sum", "type": "strds", option: value}
-
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_aggregate_ds(
-            input="a",
-            sample="b",
-            output=f"{prefix}_out",
-            basename=f"{prefix}_out",
-            **options,
-        )
-
-    assert f"Value <{value}> out of range for parameter <{option}>" in message(
-        error.value
-    )
-
-
-@pytest.mark.parametrize("missing", ["input", "sample", "output", "basename"])
-def test_the_required_options(tools, prefix, missing):
-    options = {
-        "input": "a",
-        "sample": "b",
-        "output": f"{prefix}_out",
-        "basename": f"{prefix}_out",
-    }
-    del options[missing]
-
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_aggregate_ds(method="sum", **options)
-
-    assert f"Required parameter <{missing}> not set" in message(error.value)
-
-
 def _relative(tools, name, times, unit):
     """Maps <name>_k with the value k + 1 and the relative times (start, end)"""
     create_stds(

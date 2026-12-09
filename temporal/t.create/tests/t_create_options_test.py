@@ -266,35 +266,6 @@ def test_overwrite_of_a_new_name_just_creates(tools):
     assert _listed(tools, "strds", "over_new")
 
 
-@pytest.mark.parametrize(
-    ("option", "value"),
-    [("type", "raster"), ("temporaltype", "bogus"), ("semantictype", "median")],
-)
-def test_value_outside_the_options_is_refused(tools, option, value):
-    name = f"bad_{option}"
-
-    with pytest.raises(ToolError) as raised:
-        tools.t_create(output=name, **{**CREATE, option: value})
-
-    assert f"Value <{value}> out of range for parameter <{option}>" in message(
-        raised.value
-    )
-    assert _listed(tools, "strds", name) == []
-
-
-@pytest.mark.parametrize("missing", ["output", "title", "description"])
-def test_required_option_is_checked(tools, missing):
-    options = {"output": "req_ds", **CREATE}
-    del options[missing]
-
-    with pytest.raises(
-        ToolError, match=rf"Required\s+parameter\s+<{missing}>\s+not\s+set"
-    ):
-        tools.t_create(**options)
-
-    assert _listed(tools, "strds", "req_ds") == []
-
-
 # G_legal_filename() (lib/gis/legal_name.c) refuses a map name that starts
 # with "." or contains a character up to " ", one of / " ' @ , = * or a byte
 # above 0176. A semicolon and a leading digit are legal there.

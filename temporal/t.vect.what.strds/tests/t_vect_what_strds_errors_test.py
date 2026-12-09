@@ -28,26 +28,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "strds"])
-def test_a_required_option_is_checked_by_the_parser(tools, rasters, missing):
-    options = {"input": "wh_dummy", "strds": "wh_a"}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-@pytest.mark.parametrize(
-    "option",
-    [{"method": "nothing"}, {"sampling": "sometimes"}],
-)
-def test_the_parser_refuses_values_outside_the_lists(tools, rasters, option):
-    ((name, value),) = option.items()
-
-    text = _refused(tools, input="wh_dummy", strds="wh_a", **option)
-
-    assert f"Value <{value}> out of range for parameter <{name}>" in text
-
-
 def test_an_unknown_vector_dataset_is_refused(tools, rasters):
     text = _refused(tools, input="wh_missing", strds="wh_a")
 

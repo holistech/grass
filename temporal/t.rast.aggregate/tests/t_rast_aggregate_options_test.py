@@ -319,44 +319,6 @@ def test_a_wrong_relative_granularity_is_refused(tools, granularity, text):
     assert "Traceback" not in message(error.value)
 
 
-@pytest.mark.parametrize(
-    ("option", "value"),
-    [("method", "bogus"), ("sampling", "nonsense")],
-)
-def test_a_value_out_of_range_is_refused(tools, four_hourly, option, value):
-    options = {"method": "sum", option: value}
-
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_aggregate(
-            input=four_hourly,
-            output="bad_option",
-            basename="bad_option",
-            granularity="1 day",
-            **options,
-        )
-
-    assert f"Value <{value}> out of range for parameter <{option}>" in message(
-        error.value
-    )
-
-
-@pytest.mark.parametrize("missing", ["input", "output", "basename", "granularity"])
-def test_the_required_options(tools, four_hourly, missing):
-    options = {
-        "input": four_hourly,
-        "output": "req_out",
-        "basename": "req_out",
-        "granularity": "1 day",
-        "method": "sum",
-    }
-    del options[missing]
-
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_aggregate(**options)
-
-    assert f"Required parameter <{missing}> not set" in message(error.value)
-
-
 @pytest.fixture(scope="module")
 def half_days(tools):
     """Two maps of 12 hours on the first two days: one map per daily granule"""

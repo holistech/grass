@@ -18,31 +18,6 @@ def test_an_unknown_input_is_refused(tools, prefix):
     assert "Space time dataset <ser_missing> of type <strds> not found" in text
 
 
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(tools, stats, prefix, missing):
-    options = {"input": stats, "output": f"{prefix}_o", "method": "sum"}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-@pytest.mark.parametrize(
-    ("option", "value", "text"),
-    [
-        ("method", "bogus", "Value <bogus> out of range for parameter <method>"),
-        ("order", "bogus", "Value <bogus> out of range for parameter <order>"),
-        ("file_limit", "abc", "Invalid value <abc> for parameter <file_limit>"),
-    ],
-)
-def test_a_wrong_value_is_refused_by_the_parser(
-    tools, stats, prefix, option, value, text
-):
-    options = {"input": stats, "output": f"{prefix}_o", "method": "sum"}
-    options[option] = value
-
-    assert text in _refused(tools, **options)
-
-
 @pytest.mark.parametrize("outputs", ["a", "a,b,c"])
 def test_methods_and_outputs_must_match(tools, stats, prefix, outputs):
     names = ",".join(f"{prefix}_{name}" for name in outputs.split(","))

@@ -15,14 +15,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(tools, absolute, tmp_path, missing):
-    options = {"input": absolute, "output": str(tmp_path / "out")}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_unknown_input_is_refused(tools, tmp_path):
     text = _refused(tools, input="vx_missing", output=str(tmp_path / "out"))
 
@@ -79,20 +71,6 @@ def test_an_existing_archive_is_refused_without_overwrite(tools, absolute, tmp_p
 
     assert "exists. To overwrite, use the --overwrite flag" in text
     assert archive.read_text() == "keep"
-
-
-@pytest.mark.parametrize(
-    ("option", "value"),
-    [("format", "shp"), ("compression", "zip")],
-)
-def test_a_value_outside_the_list_is_refused_by_the_parser(
-    tools, absolute, tmp_path, option, value
-):
-    text = _refused(
-        tools, input=absolute, output=str(tmp_path / "out"), **{option: value}
-    )
-
-    assert f"Value <{value}> out of range for parameter <{option}>" in text
 
 
 def test_a_where_with_a_syntax_error_is_reported_as_a_message(

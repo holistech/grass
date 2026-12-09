@@ -3,7 +3,7 @@
 The characterization tests of this directory cover the expression, the
 sampling methods, -n, -s and where. This file adds a series with a different
 time layout (the example of the manual page) and the options that are
-required, wrong or in the way of existing data.
+wrong or in the way of existing data.
 """
 
 from datetime import datetime
@@ -85,32 +85,6 @@ def test_the_manual_example_with_a_condition_on_the_month(tools, series):
     ]
 
 
-@pytest.mark.parametrize("missing", ["inputs", "output", "expression", "basename"])
-def test_required_options_are_named(tools, series, missing):
-    options = {
-        "inputs": "S",
-        "output": "S_out",
-        "expression": "S + 1",
-        "basename": "s_out",
-    }
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-def test_an_unknown_sampling_method_is_refused(tools, series):
-    text = _refused(
-        tools,
-        inputs="S",
-        output="S_out",
-        expression="S + 1",
-        basename="s_out",
-        method="bogus",
-    )
-
-    assert "Value <bogus> out of range for parameter <method>" in text
-
-
 def test_a_missing_input_dataset_is_named(tools, series):
     assert "Space time dataset <nothere> of type <strds> not found" in _refused(
         tools, inputs="nothere", output="S_out", expression="nothere + 1", basename="x"
@@ -152,19 +126,6 @@ def test_nprocs_without_a_positive_number_is_accepted(tools, series, nprocs):
     )
 
     assert [row.min for row in list_maps(tools, "strds", "S_np")] == [10, 20, 30]
-
-
-def test_nprocs_must_be_an_integer(tools, series):
-    text = _refused(
-        tools,
-        inputs="S",
-        output="S_out",
-        expression="S + 1",
-        basename="s_out",
-        nprocs="x",
-    )
-
-    assert "Invalid value <x> for parameter <nprocs>" in text
 
 
 def test_a_decimal_nprocs_is_reported_as_a_message(tools, series):

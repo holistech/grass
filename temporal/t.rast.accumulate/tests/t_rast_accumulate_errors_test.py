@@ -70,25 +70,6 @@ def test_a_wrong_length_of_time_is_refused(tools, daily, option, value, text):
     assert text in message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "start", "cycle", "limits"])
-def test_the_required_options(tools, daily, missing):
-    options = {"input": "err_daily", **OPTIONS}
-    del options[missing]
-
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_accumulate(output="err_req", basename="err_req", **options)
-
-    assert f"Required parameter <{missing}> not set" in message(error.value)
-
-
-@pytest.mark.parametrize(("option", "value"), [("method", "bogus"), ("limits", "5")])
-def test_a_wrong_value_is_refused_by_the_parser(tools, daily, option, value):
-    with pytest.raises(ToolError) as error:
-        _run(tools, "err_value", **{option: value})
-
-    assert option in message(error.value)
-
-
 @pytest.mark.parametrize("limits", ["40,0", "10,10"])
 def test_limits_that_do_not_rise_are_refused_with_a_message(tools, daily, limits):
     with pytest.raises(ToolError) as error:

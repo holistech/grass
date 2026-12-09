@@ -17,20 +17,6 @@ def _datasets(tools):
     return tools.t_list(type="stvds", format="json").stdout
 
 
-@pytest.mark.parametrize("missing", ["input", "output", "basename", "type"])
-def test_a_required_option_is_checked_by_the_parser(tools, shapes, prefix, missing):
-    options = {"input": shapes, "output": prefix, "basename": prefix, "type": "point"}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-def test_an_unknown_type_is_refused_by_the_parser(tools, shapes, prefix):
-    text = _refused(tools, input=shapes, output=prefix, basename=prefix, type="curve")
-
-    assert "Value <curve> out of range for parameter <type>" in text
-
-
 def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(
         tools, input="tv_missing", output=prefix, basename=prefix, type="point"

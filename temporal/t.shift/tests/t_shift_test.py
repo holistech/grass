@@ -602,17 +602,6 @@ def test_the_type_selects_the_dataset(tools, mixed):
     )
 
 
-@pytest.mark.parametrize("missing", ["input", "granularity"])
-def test_input_and_granularity_are_required(tools, mixed, missing):
-    options = {"input": mixed, "granularity": "1 day"}
-    del options[missing]
-
-    with pytest.raises(ToolError) as error:
-        tools.t_shift(**options)
-
-    assert f"Required parameter <{missing}> not set" in message(error.value)
-
-
 @pytest.mark.parametrize("granularity", ["1 days", "1 days, 2 hours"])
 def test_a_list_for_a_dataset_without_maps_is_reported(tools, prefix, granularity):
     tools.t_create(

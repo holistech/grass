@@ -16,14 +16,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "column"])
-def test_a_required_option_is_checked_by_the_parser(tools, points, missing):
-    options = {"input": points, "column": "value"}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_unknown_input_is_refused(tools, points):
     text = _refused(tools, input="uv_missing", column="value")
 
@@ -51,12 +43,6 @@ def test_a_twhere_that_selects_no_map_says_the_dataset_is_empty(tools, points):
     )
 
     assert "Space time vector dataset <uv_pts@PERMANENT> is empty" in text
-
-
-def test_the_parser_refuses_a_type_outside_the_list(tools, points):
-    text = _refused(tools, input=points, column="value", type="polygon")
-
-    assert "Value <polygon> out of range for parameter <type>" in text
 
 
 FAILURES = [

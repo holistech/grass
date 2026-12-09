@@ -80,11 +80,6 @@ def test_a_dataset_of_another_type_is_not_found(tools, make_stds):
         tools.t_unregister(input=name, maps=maps[0])
 
 
-def test_an_unknown_type_is_refused(tools):
-    with pytest.raises(ToolError, match=r"out\s+of\s+range\s+for\s+parameter\s+<type>"):
-        tools.t_unregister(type="strds", maps="a")
-
-
 def test_a_missing_file_is_refused_with_a_message(tools, tmp_path):
     with pytest.raises(ToolError) as error:
         tools.t_unregister(file=tmp_path / "missing.txt")

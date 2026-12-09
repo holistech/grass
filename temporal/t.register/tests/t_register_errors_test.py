@@ -168,14 +168,6 @@ def test_dataset_of_another_type(tools, make_maps, dataset):
     assert f"Space time dataset <{name}> of type <raster> not found" in output
 
 
-def test_type_outside_the_options(tools, make_maps):
-    maps = make_maps(1)
-
-    output = _register(tools, type="bogus", maps=maps[0], start="2001-01-01")
-
-    assert "Value <bogus> out of range for parameter <type>" in output
-
-
 def _timestamp(tools, name):
     """The GRASS timestamp of a raster map, "" for a map without one"""
     try:

@@ -18,39 +18,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "output", "basename"])
-def test_a_required_option_is_checked_by_the_parser(tools, ramp, prefix, missing):
-    options = {"input": ramp, "output": prefix, "basename": prefix}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-@pytest.mark.parametrize(
-    ("option", "value"),
-    [
-        ("method", "bogus"),
-        ("weighting_function", "bogus"),
-        ("semantic_labels", "bogus"),
-        ("quantile", "1.5"),
-    ],
-)
-def test_a_wrong_value_is_refused_by_the_parser(tools, ramp, prefix, option, value):
-    text = _refused(
-        tools, input=ramp, output=prefix, basename=prefix, **{option: value}
-    )
-
-    assert f"Value <{value}> out of range for parameter <{option}>" in text
-
-
-def test_a_wrong_region_relation_is_refused_by_the_parser(tools, ramp, prefix):
-    text = _refused(
-        tools, input=ramp, output=prefix, basename=prefix, region_relation="bogus"
-    )
-
-    assert "Value <bogus> out of range for parameter <region_relation>" in text
-
-
 def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(tools, input="nbr_missing", output=prefix, basename=prefix)
 

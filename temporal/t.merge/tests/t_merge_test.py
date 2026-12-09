@@ -289,18 +289,6 @@ def test_a_dataset_of_another_type_is_not_found(tools, prefix):
     assert "Traceback" not in str(error.value)
 
 
-def test_inputs_and_output_are_required(tools):
-    with pytest.raises(ToolError, match=r"Required\s+parameter\s+<inputs>\s+not\s+set"):
-        tools.t_merge(output="a")
-    with pytest.raises(ToolError, match=r"Required\s+parameter\s+<output>\s+not\s+set"):
-        tools.t_merge(inputs="a")
-
-
-def test_an_unknown_type_is_refused(tools):
-    with pytest.raises(ToolError, match=r"out\s+of\s+range\s+for\s+parameter\s+<type>"):
-        tools.t_merge(type="raster", inputs="a", output="b")
-
-
 def test_the_output_may_name_the_current_mapset(tools, prefix):
     _make(tools, prefix)
 

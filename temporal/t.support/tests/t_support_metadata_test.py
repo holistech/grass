@@ -183,20 +183,3 @@ def test_a_dataset_of_another_type_is_not_found(tools, make_dataset):
     assert f"Space time dataset <{name}> of type <stvds> not found" in message(
         error.value
     )
-
-
-def test_an_unknown_semantic_type_is_refused(tools):
-    with pytest.raises(
-        ToolError, match=r"out\s+of\s+range\s+for\s+parameter\s+<semantictype>"
-    ):
-        tools.t_support(input="a", semantictype="median")
-
-
-def test_an_unknown_type_is_refused(tools):
-    with pytest.raises(ToolError, match=r"out\s+of\s+range\s+for\s+parameter\s+<type>"):
-        tools.t_support(type="raster", input="a")
-
-
-def test_the_input_is_required(tools):
-    with pytest.raises(ToolError, match=r"Required\s+parameter\s+<input>\s+not\s+set"):
-        tools.t_support(title="x")

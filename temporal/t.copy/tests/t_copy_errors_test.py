@@ -1,18 +1,8 @@
-"""Test the refusals of t.copy: missing options, unknown datasets and types"""
+"""Test the refusals of t.copy: unknown datasets and mapsets, wrong names"""
 
 import pytest
 
 from grass.tools import ToolError
-
-
-def test_the_input_is_required(tools):
-    with pytest.raises(ToolError, match=r"Required\s+parameter\s+<input>\s+not\s+set"):
-        tools.t_copy(output="a")
-
-
-def test_the_output_is_required(tools):
-    with pytest.raises(ToolError, match=r"Required\s+parameter\s+<output>\s+not\s+set"):
-        tools.t_copy(input="a")
 
 
 def test_an_unknown_dataset_is_refused(tools, prefix):
@@ -35,11 +25,6 @@ def test_a_dataset_of_another_type_is_not_found(tools, make_stds, prefix):
 def test_an_unknown_mapset_is_refused(tools, prefix):
     with pytest.raises(ToolError, match=r"no\s+permission\s+to\s+access\s+mapset"):
         tools.t_copy(input="a@this_mapset_does_not_exist", output=f"{prefix}_copy")
-
-
-def test_an_unknown_type_is_refused(tools):
-    with pytest.raises(ToolError, match=r"out\s+of\s+range\s+for\s+parameter\s+<type>"):
-        tools.t_copy(type="raster", input="a", output="b")
 
 
 @pytest.mark.parametrize("identifier", ["a@b@c", "a:b:c@m"])

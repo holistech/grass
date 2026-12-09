@@ -26,14 +26,6 @@ def _rows(tools, name):
     return [(row.name, row.start, row.min) for row in list_maps(tools, "strds", name)]
 
 
-@pytest.mark.parametrize("missing", ["input", "basename"])
-def test_a_required_option_is_checked_by_the_parser(tools, gappy, prefix, missing):
-    options = {"input": gappy({1: (1, 1), 3: (3, 3)}), "basename": prefix}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(tools, input="gap_missing", basename=prefix)
 

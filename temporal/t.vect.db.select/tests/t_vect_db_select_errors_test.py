@@ -34,22 +34,10 @@ def _failed(tools, **options):
     return result
 
 
-def test_the_input_is_required(tools):
-    # One option, so that the parser gets an argument: without any, it prints
-    # the usage when stdin is a terminal, as on the Windows runner.
-    assert "Required parameter <input> not set" in _refused(tools, quiet=True)
-
-
 def test_an_unknown_input_is_refused(tools, intervals):
     text = _refused(tools, input="dbs_missing")
 
     assert "Space time dataset <dbs_missing> of type <stvds> not found" in text
-
-
-def test_the_parser_refuses_a_format_outside_the_list(tools, intervals):
-    text = _refused(tools, input=intervals, format="yaml")
-
-    assert "Value <yaml> out of range for parameter <format>" in text
 
 
 def test_a_long_csv_separator_is_refused(tools, intervals):

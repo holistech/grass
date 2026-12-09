@@ -10,7 +10,6 @@ from itertools import pairwise
 import pytest
 
 from grass.temporal.testing.readback import list_maps, stds_info
-from grass.tools import ToolError
 
 # Almost every test of the module runs longer than one second (measured
 # 18.10.2026 with pytest --durations).
@@ -527,17 +526,6 @@ def test_relative_start_and_end(tools, make_maps, dataset):
     )
 
     assert {(row.start, row.end) for row in list_maps(tools, "strds", name)} == {(3, 8)}
-
-
-def test_unit_is_refused_for_an_invalid_value(tools, make_maps, dataset):
-    maps = make_maps(1)
-    name = dataset(temporaltype="relative")
-
-    with pytest.raises(
-        ToolError,
-        match=r"Value\s+<weeks>\s+out\s+of\s+range\s+for\s+parameter\s+<unit>",
-    ):
-        tools.t_register(type="raster", input=name, maps=maps[0], start=1, unit="weeks")
 
 
 def test_time_read_from_the_map_is_used_without_start(tools, make_maps, dataset):

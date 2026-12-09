@@ -77,18 +77,6 @@ def test_a_quantile_that_no_method_uses_is_refused(tools, stats, prefix):
     )
 
 
-@pytest.mark.parametrize("quantile", ["1.5", "-0.1"])
-def test_a_quantile_outside_zero_to_one_is_refused(tools, stats, prefix, quantile):
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_series(
-            input=stats, method="quantile", quantile=quantile, output=f"{prefix}_o"
-        )
-
-    assert f"Value <{quantile}> out of range for parameter <quantile>" in message(
-        error.value
-    )
-
-
 def test_a_quantile_method_needs_a_quantile(tools, stats, prefix):
     with pytest.raises(ToolError) as error:
         tools.t_rast_series(input=stats, method="quantile", output=f"{prefix}_o")

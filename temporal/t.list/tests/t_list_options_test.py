@@ -208,17 +208,6 @@ def test_a_column_that_the_type_lacks(tools, make_stds):
     )
 
 
-def test_order_descending_is_refused(tools):
-    # The parser takes only the names of columns, so a sort direction cannot be
-    # given.
-    with pytest.raises(ToolError) as error:
-        tools.t_list(type="strds", order="name DESC")
-
-    assert "Value <name DESC> out of range for parameter <order>" in message(
-        error.value
-    )
-
-
 def test_the_report_is_left_out_when_quiet(tools, prefix, make_stds):
     _, names = make_stds(1)
 

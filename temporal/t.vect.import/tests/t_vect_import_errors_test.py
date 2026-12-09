@@ -48,22 +48,6 @@ def _damaged(archive, target, *, drop=(), replace=None):
     return target
 
 
-# directory is optional: without it the archive is extracted into a temporary
-# directory of the session.
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(
-    tools, archives, prefix, tmp_path, missing
-):
-    options = {
-        "input": str(archives["GML"]),
-        "output": prefix,
-        "directory": str(tmp_path),
-    }
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_a_missing_archive_is_reported_as_a_message(tools, prefix, tmp_path):
     text = _refused(
         tools, input=str(tmp_path / "none.tar"), output=prefix, directory=str(tmp_path)

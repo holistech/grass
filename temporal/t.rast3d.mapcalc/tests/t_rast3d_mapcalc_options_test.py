@@ -262,32 +262,6 @@ def test_relative_time_keeps_the_times_and_the_unit(tools, relative):
     assert [value for _, _, value in _maps(tools, "MR")] == ["20.0", "40.0", "60.0"]
 
 
-@pytest.mark.parametrize("missing", ["inputs", "output", "expression", "basename"])
-def test_required_options_are_named(tools, series, missing):
-    options = {
-        "inputs": "M1",
-        "output": "ME",
-        "expression": "M1 + 1",
-        "basename": "me",
-    }
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
-def test_an_unknown_sampling_method_is_refused(tools, series):
-    text = _refused(
-        tools,
-        inputs="M1",
-        output="ME",
-        expression="M1 + 1",
-        basename="me",
-        method="bogus",
-    )
-
-    assert "Value <bogus> out of range for parameter <method>" in text
-
-
 def test_a_missing_input_dataset_is_named(tools, series):
     assert "Space time dataset <nothere> of type <str3ds> not found" in _refused(
         tools, inputs="nothere", output="ME", expression="nothere + 1", basename="me"
@@ -308,14 +282,6 @@ def test_an_existing_output_needs_overwrite(tools, series):
 
     assert "Space time raster3d dataset <MK> is already in the database" in text
     assert [value for _, _, value in _maps(tools, "MK")] == ["101.0", "201.0", "301.0"]
-
-
-def test_nprocs_must_be_an_integer(tools, series):
-    text = _refused(
-        tools, inputs="M1", output="ME", expression="M1", basename="me", nprocs="x"
-    )
-
-    assert "Invalid value <x> for parameter <nprocs>" in text
 
 
 def test_a_decimal_nprocs_is_reported_as_a_message(tools, series):

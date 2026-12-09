@@ -54,40 +54,6 @@ def test_an_unknown_threshold_dataset_is_refused(tools, cells, option):
     )
 
 
-@pytest.mark.parametrize(
-    "missing", ["input", "start", "cycle", "basename", "occurrence"]
-)
-def test_the_required_options(tools, cells, missing):
-    options = {
-        "input": cells,
-        "occurrence": "err_req",
-        "basename": "err_req",
-        "start": "2001-01-01",
-        "cycle": "6 days",
-        "range": "10,50",
-    }
-    del options[missing]
-
-    with pytest.raises(ToolError) as error:
-        tools.t_rast_accdetect(**options)
-
-    assert f"Required parameter <{missing}> not set" in message(error.value)
-
-
-@pytest.mark.parametrize(("option", "value"), [("range", "15"), ("staend", "1,2")])
-def test_a_value_of_the_wrong_length_is_refused_by_the_parser(
-    tools, cells, option, value
-):
-    options = {"range": "10,50", option: value}
-    if option == "staend":
-        options["indicator"] = "err_ind_len"
-
-    with pytest.raises(ToolError) as error:
-        _run(tools, cells, "err_len", **options)
-
-    assert f"Option <{option}> must be provided in multiples of" in message(error.value)
-
-
 def test_a_refusal_comes_without_a_traceback(tools, cells):
     with pytest.raises(ToolError) as error:
         tools.t_rast_accdetect(

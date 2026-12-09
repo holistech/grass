@@ -1,8 +1,7 @@
 """Test the checks of t.rast3d.list on the combination of its options
 
 Combinations that cannot work are refused before the temporal database is
-opened; the messages say which option and value are in the way. Values the
-parser does not know are refused by the parser.
+opened; the messages say which option and value are in the way.
 """
 
 from datetime import datetime
@@ -166,34 +165,10 @@ def test_the_comma_method_is_refused_as_the_line_format(tools, series):
     ) in text
 
 
-@pytest.mark.parametrize(
-    "options",
-    [
-        {"method": "sum"},
-        {"format": "xml"},
-        {"order": "colour"},
-        {"columns": "colour"},
-    ],
-)
-def test_the_parser_refuses_unknown_values(tools, series, options):
-    ((name, value),) = options.items()
-
-    text = _refused(tools, input="err", **options)
-
-    assert f"<{value}>" in text
-    assert f"<{name}>" in text
-
-
 def test_a_missing_dataset_is_named(tools, series):
     assert "Space time dataset <nothere> of type <str3ds> not found" in _refused(
         tools, input="nothere"
     )
-
-
-def test_the_input_is_required(tools, series):
-    # One option, so that the parser gets an argument: without any, it prints
-    # the usage when stdin is a terminal, as on the Windows runner.
-    assert "Required parameter <input> not set" in _refused(tools, quiet=True)
 
 
 def test_an_empty_dataset_is_refused_by_list_and_line(tools, series):

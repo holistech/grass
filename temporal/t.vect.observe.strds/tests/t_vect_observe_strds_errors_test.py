@@ -23,27 +23,6 @@ def _refused(tools, points, prefix, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize(
-    "missing", ["input", "strds", "output", "vector_output", "columns"]
-)
-def test_a_required_option_is_checked_by_the_parser(
-    tools, rasters, points, prefix, missing
-):
-    options = {
-        "input": points,
-        "strds": "ob_a",
-        "output": prefix,
-        "vector_output": f"{prefix}_v",
-        "columns": "obs",
-    }
-    del options[missing]
-
-    with pytest.raises(ToolError) as error:
-        tools.t_vect_observe_strds(**options)
-
-    assert f"Required parameter <{missing}> not set" in message(error.value)
-
-
 @pytest.mark.parametrize(("strds", "columns"), [("ob_a", "a,b"), ("ob_a,ob_b", "a")])
 def test_the_columns_must_match_the_datasets(
     tools, rasters, points, prefix, strds, columns

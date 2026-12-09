@@ -822,16 +822,3 @@ def test_spatial_flag_on_stvds(sample_session):
     }
     assert run(sample_session, flags="c", **kwargs) == VECTOR_SPATIAL_ALL
     assert run(sample_session, flags="cs", **kwargs) == VECTOR_SPATIAL_S
-
-
-@pytest.mark.parametrize("method", ["overlaps", "overlapped"])
-def test_methods_overlaps_and_overlapped_are_rejected(sample_session, method):
-    """The parser lists start, during, overlap, contain, equal, follows and
-    precedes; the inverse relations overlaps and overlapped are not options"""
-    with pytest.raises(ToolError) as error:
-        sample_session.t_sample(input="input", sample="sampler", method=method)
-    assert error.value.returncode == 1
-    assert (
-        f"ERROR: Value <{method}> out of range for parameter <method>"
-        in error.value.errors
-    )

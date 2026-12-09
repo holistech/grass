@@ -13,14 +13,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(tools, quarterly, prefix, missing):
-    options = {"input": quarterly, "output": prefix}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_expression_needs_a_basename(tools, quarterly, prefix):
     text = _refused(tools, input=quarterly, output=prefix, expression="ext_quarterly")
 

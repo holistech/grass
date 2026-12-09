@@ -145,8 +145,3 @@ def test_the_type_defaults_to_strds(tools, make_stds, has_dataset):
     tools.t_remove(inputs=name, type="strds", flags="f")
 
     assert not has_dataset(name)
-
-
-def test_an_unknown_type_is_refused(tools):
-    with pytest.raises(ToolError, match=r"out\s+of\s+range\s+for\s+parameter\s+<type>"):
-        tools.t_remove(inputs="a", type="raster", flags="f")

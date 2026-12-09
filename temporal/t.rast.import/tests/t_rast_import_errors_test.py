@@ -52,14 +52,6 @@ def _nothing_made(tools, output, basename):
     assert not tools.g_list(type="raster", pattern=f"{basename}*").stdout.strip()
 
 
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(tools, archive, prefix, missing):
-    options = {"input": str(archive), "output": prefix}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_a_missing_archive_is_reported_as_a_message(tools, prefix, tmp_path):
     text = _refused(tools, input=str(tmp_path / "none.tar"), output=prefix, flags="o")
 

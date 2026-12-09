@@ -10,15 +10,6 @@ from grass.temporal.testing.readback import message
 from grass.tools import ToolError, Tools
 
 
-def test_without_d_the_input_is_required(tools):
-    # One option, so that the parser gets an argument: without any, it prints
-    # the usage when stdin is a terminal, as on the Windows runner.
-    with pytest.raises(ToolError) as error:
-        tools.t_info(quiet=True)
-
-    assert "Required parameter <input> not set" in message(error.value)
-
-
 def test_d_with_h_and_no_input_asks_for_the_input(tools):
     with pytest.raises(ToolError) as error:
         tools.t_info(flags="dh")

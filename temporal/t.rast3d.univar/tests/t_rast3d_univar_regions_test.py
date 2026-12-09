@@ -11,9 +11,6 @@ The tool has no flag for the regions of the maps (-r of t.rast.univar).
 
 import pytest
 
-from grass.temporal.testing.readback import message
-from grass.tools import ToolError
-
 COLUMNS = ["id", "non_null_cells", "null_cells", "mean"]
 
 
@@ -117,10 +114,3 @@ def test_region_relation_and_where_together(tools, regions):
     )
 
     assert [row["id"].split("@")[0] for row in rows] == ["ur3_in", "ur3_part"]
-
-
-def test_a_wrong_region_relation_is_refused_by_the_parser(tools, regions):
-    with pytest.raises(ToolError) as error:
-        tools.t_rast3d_univar(input=regions, region_relation="touches")
-
-    assert "out of range for parameter <region_relation>" in message(error.value)

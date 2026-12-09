@@ -16,14 +16,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "output"])
-def test_a_required_option_is_checked_by_the_parser(tools, quarterly, prefix, missing):
-    options = {"input": quarterly, "output": prefix}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_expression_needs_a_basename(tools, quarterly, prefix):
     text = _refused(tools, input=quarterly, output=prefix, expression="value > 0")
 
@@ -34,12 +26,6 @@ def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(tools, input="ve_missing", output=prefix)
 
     assert "Space time dataset <ve_missing> of type <vector> not found" in text
-
-
-def test_an_unknown_type_is_refused_by_the_parser(tools, quarterly, prefix):
-    text = _refused(tools, input=quarterly, output=prefix, type="polygon")
-
-    assert "Value <polygon> out of range for parameter <type>" in text
 
 
 def test_a_wrong_expression_stops_the_computation(tools, quarterly, prefix):

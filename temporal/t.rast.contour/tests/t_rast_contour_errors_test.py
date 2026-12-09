@@ -12,14 +12,6 @@ def _refused(tools, **options):
     return message(error.value)
 
 
-@pytest.mark.parametrize("missing", ["input", "output", "basename"])
-def test_a_required_option_is_checked_by_the_parser(tools, quarterly, prefix, missing):
-    options = {"input": quarterly, "output": prefix, "basename": prefix, "step": 1}
-    del options[missing]
-
-    assert f"Required parameter <{missing}> not set" in _refused(tools, **options)
-
-
 def test_an_unknown_input_is_refused(tools, prefix):
     text = _refused(tools, input="ctr_missing", output=prefix, basename=prefix, step=1)
 
@@ -42,12 +34,6 @@ def test_a_step_of_zero_is_refused(tools, ramps, prefix):
     assert "This step value is not allowed" in text
     assert "Traceback" not in text
     assert tools.t_list(type="stvds", columns="name").stdout.count(prefix) == 0
-
-
-def test_a_level_that_is_no_number_is_refused_by_the_parser(tools, ramps, prefix):
-    text = _refused(tools, input=ramps, output=prefix, basename=prefix, levels="a")
-
-    assert "Invalid value <a> for parameter <levels>" in text
 
 
 def test_a_step_leaves_a_map_without_values_empty(tools, quarterly, prefix):

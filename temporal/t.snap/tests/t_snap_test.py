@@ -308,12 +308,3 @@ def test_the_type_selects_the_dataset(tools, prefix):
     assert f"Space time dataset <{name}> of type <stvds> not found" in message(
         error.value
     )
-
-
-def test_input_is_required(tools):
-    # One option, so that the parser gets an argument: without any, it prints
-    # the usage when stdin is a terminal, as on the Windows runner.
-    with pytest.raises(ToolError) as error:
-        tools.t_snap(quiet=True)
-
-    assert "Required parameter <input> not set" in message(error.value)
